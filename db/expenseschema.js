@@ -11,6 +11,7 @@ const expenses = mongoose.Schema({
     tripCode: String,
     transactions: [{
         paidby: String,
+        payerid: String,
         amount: Number,
         paidfor: String
     }]

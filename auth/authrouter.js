@@ -61,6 +61,7 @@ authrouter.post('/login', async (req, res) => {
 
 
 authrouter.post('/googlelogin', async (req, res) => {
+    console.log("called")
     const client = new OAuth2Client()
     const ticket = await client.verifyIdToken({
         idToken: req.body.credential,
@@ -81,8 +82,9 @@ authrouter.post('/googlelogin', async (req, res) => {
             goolesub: ticket.payload.sub,
             trips: []
         })
-        const gentoken  = genjwttoken(ticket.payload.email, req)
-        if(gentoken) res.json({ success: true, redirect: '/dashboard', name: ticket.payload.name })
+        const bal = await balancemodel.insertOne({ uid: ticket.payload.email, balances: [] })
+        const gentoken  = genjwttoken(ticket.payload.email, res)
+        if(gentoken&&bal) res.status(200).json({ success: true, redirect: '/dashboard', name: ticket.payload.name })
         else res.status(500).json({ success: false })
     }
 })

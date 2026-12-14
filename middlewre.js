@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken"
 import usermodel from "./db/usermodel.js";
-export const middlewre = async(req,res,next)=>{
+const middlewre = async(req,res,next)=>{
      const token = req.cookies.logintoken
             jwt.verify(token, process.env.JWT_SECRET, async function(err, decoded) {
                 if(decoded){
@@ -22,3 +22,5 @@ export const middlewre = async(req,res,next)=>{
                 }
         });
 }
+
+export default middlewre

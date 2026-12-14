@@ -11,6 +11,7 @@
   "author": "Ankush 24BCS020",
   "license": "MIT",
   "dependencies": {
+    "@google/genai": "^2.29.0",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -19,6 +20,6 @@
     "google-auth-library": "^10.6.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.1.5",
-    "nodemailer": "^8.0.2"
+    "nodemailer": "^10.1.0"
   }
 }

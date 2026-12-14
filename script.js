@@ -6,7 +6,7 @@ import dotenv from 'dotenv'
 import cookieParser from "cookie-parser"
 import authrouter from "./auth/authrouter.js";
 import router from "./routes/routes.js";
-
+import aiRouter from "./AI/aiRoutes.js";
 
 // console.log("DNS:", dns.getServers());
 dotenv.config({ path: './.env' })
@@ -25,13 +25,11 @@ app.use(express.json())
 
 app.use('/auth', authrouter)
 app.use('/routes', router)
-
+app.use('/airoutes', aiRouter)
 
 app.get('/', (req, res) => {
     res.send("SERVER LIVE")
 })
-
-
 
 const port = process.env.PORT || 8080
 app.listen(port, () => {

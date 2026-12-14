@@ -4,7 +4,7 @@ import tripmodel from '../db/tripmodel.js'
 import balancemodel from '../db/netbalances.js'
 import expensemodel from '../db/expenseschema.js'
 import { checktoken } from '../tokencheckmiddleware.js'
-import { middlewre } from '../middlewre.js'
+import middlewre from '../middlewre.js'
 import settlemodel from '../db/settlement.js'
 import crypto from "crypto"
 import settlefunc from '../settletrip/settletrip.js'
@@ -30,7 +30,7 @@ router.post('/dashboard', checktoken, async (req, res) => {
             for (let j = 0; j < usertrips.length; j++) {
                 let total = 0;
                 const exp = await expensemodel.findOne({ tripCode: usertrips[j].trcode })
-                if (exp!=null&&exp.transactions != null) {
+                if (exp != null && exp.transactions != null) {
                     for (let x of exp.transactions) {
                         let amt = Number(x.amount)
                         total += amt;
@@ -39,7 +39,7 @@ router.post('/dashboard', checktoken, async (req, res) => {
                 totals.push({ tripCode: usertrips[j].trcode, total: total })
 
             }
-            res.status(200).json({ success: true, nm: user.name, trips: trarr, totals: totals, bal: bal.balances, email: req.email })
+            res.status(200).json({ success: true, nm: user.name, trips: trarr, totals: totals, bal: bal != null ? bal.balances : [], email: req.email })
 
         }
     }
@@ -75,7 +75,7 @@ router.post('/addtrip', middlewre, async (req, res) => {
             }]
         }
         const data = await tripmodel.insertOne(o)
-        const expense = await expensemodel.insertOne({tripCode: trcode, transactions:[]})
+        const expense = await expensemodel.insertOne({ tripCode: trcode, transactions: [] })
         const data2 = await usermodel.updateOne({ email: req.body.email }, {
             $push: {
                 trips: {
@@ -84,11 +84,11 @@ router.post('/addtrip', middlewre, async (req, res) => {
             }
         })
         const bal = await balancemodel.updateOne({ uid: req.body.email }, { $push: { balances: { tripCode: trcode, amt: 0 } } })
-        if (data && data2 && bal &&expense) {
+        if (data && data2 && bal && expense) {
             res.status(200).json({ success: true, name: req.body.name, email: req.body.email, redirect: '/dashboard' })
         }
         else {
-            res.status(500).json({ success: false , message: "could not add trip"})
+            res.status(500).json({ success: false, message: "could not add trip" })
         }
     }
 })
@@ -139,7 +139,8 @@ router.post('/edittrip/:tripcode', middlewre, async (req, res) => {
             for (let i of trip.members) {
                 let uid = i.uid
                 const bal = await balancemodel.findOne({ uid: uid, "balances.tripCode": req.params.tripcode })
-                for (let j of bal.balances) {
+                if (!bal) balances.push({ uid: uid, bal: 0 })
+                else for (let j of bal.balances) {
                     if (j.tripCode === req.params.tripcode) {
                         balances.push({ uid: uid, bal: j.amt })
                     }
@@ -157,7 +158,7 @@ router.post('/edittrip/:tripcode', middlewre, async (req, res) => {
 })
 
 router.post("/addexpense", async (req, res) => {
-    const adddata = await expensemodel.updateOne({tripCode: req.body.tripCode}, {$push:{transactions: {paidby: req.body.paidby, amount: req.body.amount, paidfor: req.body.paidfor}}})
+    const adddata = await expensemodel.updateOne({ tripCode: req.body.tripCode }, { $push: { transactions: { paidby: req.body.paidby, payerid: req.body.paidbyuid, amount: req.body.amount, paidfor: req.body.paidfor } } })
     let n = req.body.n
     const amount = Number(req.body.amount);
     const addpayer = await balancemodel.updateOne({ uid: req.body.paidbyuid, "balances.tripCode": req.body.tripCode }, { $inc: { "balances.$.amt": (amount / n) * (n - 1) } })
@@ -185,7 +186,7 @@ router.delete("/deltrip", async (req, res) => {
         await usermodel.updateOne({ email: req.body.email }, { $pull: { trips: { trcode: req.body.tripCode } } })
         res.status(200).json({ success: true })
     } catch (error) {
-        res.status(500).json({message:"Unable to delete the trip for you."})
+        res.status(500).json({ message: "Unable to delete the trip for you." })
     }
 })
 
@@ -206,12 +207,12 @@ router.post('/settleup', middlewre, async (req, res) => {
         }
         res.status(200).json({ success: true, s: stlmnts, total: total })
     }
-    else res.status(401).json({message:"you should be logged in to perform this action"})
+    else res.status(401).json({ message: "you should be logged in to perform this action" })
 })
 
 router.post('/recieve', middlewre, async (req, res) => {
-    if(!req.logcheck){
-        res.status(401).json({message:"You should be logged in to perform this action."})
+    if (!req.logcheck) {
+        res.status(401).json({ message: "You should be logged in to perform this action." })
         return
     }
     const s = await settlemodel.find({ "s.r": req.body.email }).lean()
@@ -235,7 +236,7 @@ router.post("/recieved", async (req, res) => {
         await settlemodel.updateOne({ tripCode: req.body.tripCode, "s.r": req.body.email, "s.p": req.body.payer, "s.paid": false }, { $set: { "s.$.paid": true } })
         res.status(200).json({ success: true })
     } catch (error) {
-        res.status(500).json({message: error})
+        res.status(500).json({ message: error })
     }
 })
 
