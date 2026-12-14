@@ -158,13 +158,14 @@ router.post('/edittrip/:tripcode', middlewre, async (req, res) => {
 })
 
 router.post("/addexpense", async (req, res) => {
+    console.log(req.body)
     const adddata = await expensemodel.updateOne({ tripCode: req.body.tripCode }, { $push: { transactions: { paidby: req.body.paidby, payerid: req.body.paidbyuid, amount: req.body.amount, paidfor: req.body.paidfor } } })
     let n = req.body.n
     const amount = Number(req.body.amount);
     const addpayer = await balancemodel.updateOne({ uid: req.body.paidbyuid, "balances.tripCode": req.body.tripCode }, { $inc: { "balances.$.amt": (amount / n) * (n - 1) } })
     for (let i of req.body.members) {
         if (i.uid != req.body.paidbyuid) {
-            await balancemodel.updateOne({ uid: i.uid, "balances.tripCode": req.body.tripCode }, { $inc: { "balances.$.amt": -1 * (amount / n) } })
+            const addbal = await balancemodel.updateOne({ uid: i.uid, "balances.tripCode": req.body.tripCode }, { $inc: { "balances.$.amt": -1 * (amount / n) } })
         }
     }
     if (adddata && addpayer) {
@@ -177,7 +178,6 @@ router.post("/addexpense", async (req, res) => {
 
 router.post("/settletrip", async (req, res) => {
     const result = await settlefunc(req, res)
-    console.log("this is result: ", result)
     res.json(result)
 })
 
